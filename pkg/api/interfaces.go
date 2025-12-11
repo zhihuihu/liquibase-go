@@ -1,10 +1,19 @@
-package liquibase
+package api
 
 import (
 	"time"
 
 	"github.com/zhihuihu/liquibase-go/internal/parser"
 )
+
+// Logger interface for custom logging implementations
+type Logger interface {
+	Debug(msg string, args ...interface{})
+	Info(msg string, args ...interface{})
+	Warning(msg string, args ...interface{})
+	Error(msg string, args ...interface{})
+	Fatalf(format string, v ...interface{})
+}
 
 // PoolConfig holds connection pool configuration
 type PoolConfig struct {

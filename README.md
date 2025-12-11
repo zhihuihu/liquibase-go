@@ -30,17 +30,14 @@ package main
 import (
     "log"
     "github.com/zhihuihu/liquibase-go/pkg/liquibase"
-    
-    // 导入需要的数据库插件（通过 init() 函数自动注册）
-    _ "github.com/zhihuihu/liquibase-go/plugins/postgres"
-    // _ "github.com/zhihuihu/liquibase-go/plugins/mysql"
+    // 标准数据库插件（postgres, mysql）已自动内置，无需手动导入
 )
 
 func main() {
     // 创建配置
+    // DSN 前缀会自动识别数据库类型 (例如 "postgres://..." 或 "mysql://...")
     config := &liquibase.Config{
         DSN:          "postgres://user:password@localhost:5432/dbname?sslmode=disable",
-        DatabaseType: "postgres", // 或 "mysql"
         LogLevel:     liquibase.INFO,
     }
 
@@ -92,7 +89,7 @@ import "time"
 
 config := &liquibase.Config{
     DSN:             "postgres://user:password@localhost:5432/dbname",
-    DatabaseType:    "postgres",
+    // DatabaseType:    "postgres", // 可选，如果 DSN 前缀不标准则需要指定
     LogLevel:        liquibase.DEBUG,
     MaxOpenConns:    50,              // 最大打开连接数
     MaxIdleConns:    10,              // 最大空闲连接数
@@ -229,36 +226,31 @@ CREATE INDEX idx_users_email ON users(email);
 │  │  Manager (公共 API)                           │  │
 │  │  - NewManager()                               │  │
 │  │  - ExecuteChangeLog()                         │  │
-│  │  - ExecuteChangeLogFile()                     │  │
-│  │  - GetStatus()                                │  │
+│  └──────────────────────┬───────────────────────┘  │
+└─────────────────────────┼───────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────┐
+│                    pkg/api                          │
+│  ┌──────────────────────────────────────────────┐  │
+│  │  Interfaces (接口定义)                        │  │
+│  │  - DatabaseAdapter                            │  │
+│  │  - Logger                                     │  │
 │  │                                               │  │
-│  │  Plugin Registry (插件注册表)                 │  │
+│  │  Registry (插件注册表)                        │  │
 │  │  - RegisterAdapter()                          │  │
 │  │  - GetAdapter()                               │  │
-│  └──────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
-                        │
-                        ▼
-┌─────────────────────────────────────────────────────┐
-│              pkg/liquibase/executor                 │
-│  ┌──────────────────────────────────────────────┐  │
-│  │  Executor (执行引擎)                          │  │
-│  │  - ExecuteChangeset()                         │  │
-│  │  - AcquireLock()                              │  │
-│  │  - ReleaseLock()                              │  │
-│  └──────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
-                        │
-        ┌───────────────┴───────────────┐
-        ▼                               ▼
-┌──────────────────┐          ┌──────────────────┐
-│ plugins/postgres │          │  plugins/mysql   │
-│                  │          │                  │
-│ - plugin.go      │          │ - plugin.go      │
-│   (init 注册)    │          │   (init 注册)    │
-│ - postgres.go    │          │ - mysql.go       │
-│ - postgres_test  │          │ - mysql_test     │
-└──────────────────┘          └──────────────────┘
+│  └──────────────────────▲───────────────────────┘  │
+└─────────────────────────┼───────────────────────────┘
+                          │
+        ┌─────────────────┴─────────────────┐
+        │                                   │
+┌───────┴──────────┐              ┌─────────┴────────┐
+│ plugins/postgres │              │  plugins/mysql   │
+│                  │              │                  │
+│ - plugin.go      │              │ - plugin.go      │
+│   (import api)   │              │   (import api)   │
+└──────────────────┘              └──────────────────┘
 ```
 
 ### 核心组件

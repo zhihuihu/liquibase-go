@@ -15,12 +15,12 @@
 ```go
 import (
     "github.com/zhihuihu/liquibase-go/pkg/liquibase"
-    _ "github.com/zhihuihu/liquibase-go/plugins/postgres"
+    // postgres 插件已内置，无需手动导入
 )
 
 config := &liquibase.Config{
     DSN:          "postgres://user:password@localhost:5432/dbname?sslmode=disable",
-    DatabaseType: "postgres",  // 或 "postgresql"
+    // DatabaseType 自动识别
 }
 ```
 
@@ -49,12 +49,12 @@ postgresql://username:password@host:port/database?options
 ```go
 import (
     "github.com/zhihuihu/liquibase-go/pkg/liquibase"
-    _ "github.com/zhihuihu/liquibase-go/plugins/mysql"
+    // mysql 插件已内置，无需手动导入
 )
 
 config := &liquibase.Config{
     DSN:          "user:password@tcp(localhost:3306)/dbname?parseTime=true",
-    DatabaseType: "mysql",
+    // DatabaseType 自动识别
 }
 ```
 
@@ -104,10 +104,10 @@ username:password@tcp(host:port)/database?options
    // plugins/yourdb/plugin.go
    package yourdb
    
-   import "github.com/zhihuihu/liquibase-go/pkg/liquibase"
+   import "github.com/zhihuihu/liquibase-go/pkg/api"
    
    func init() {
-       liquibase.RegisterAdapter("yourdb", newAdapter)
+       api.RegisterAdapter("yourdb", newAdapter)
    }
    ```
 

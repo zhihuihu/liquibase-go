@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/zhihuihu/liquibase-go/internal/parser"
-	"github.com/zhihuihu/liquibase-go/pkg/liquibase"
+	"github.com/zhihuihu/liquibase-go/pkg/api"
 
 	_ "github.com/lib/pq"
 )
@@ -23,7 +23,7 @@ func NewPostgresAdapter(dsn string) (*PostgresAdapter, error) {
 }
 
 // NewPostgresAdapterWithConfig creates a new PostgreSQL adapter with custom pool configuration
-func NewPostgresAdapterWithConfig(dsn string, poolConfig *liquibase.PoolConfig) (*PostgresAdapter, error) {
+func NewPostgresAdapterWithConfig(dsn string, poolConfig *api.PoolConfig) (*PostgresAdapter, error) {
 	sqlDB, err := sql.Open("postgres", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
@@ -121,7 +121,7 @@ func (a *PostgresAdapter) InitializeLock() error {
 }
 
 // AcquireLock acquires the migration lock with timeout
-func (a *PostgresAdapter) AcquireLock(lockID string, timeout time.Duration, logger liquibase.Logger) error {
+func (a *PostgresAdapter) AcquireLock(lockID string, timeout time.Duration, logger api.Logger) error {
 	startTime := time.Now()
 	lockName := fmt.Sprintf("liquibase-%s", lockID)
 
@@ -162,7 +162,7 @@ func (a *PostgresAdapter) AcquireLock(lockID string, timeout time.Duration, logg
 }
 
 // ReleaseLock releases the migration lock
-func (a *PostgresAdapter) ReleaseLock(lockID string, logger liquibase.Logger) error {
+func (a *PostgresAdapter) ReleaseLock(lockID string, logger api.Logger) error {
 	lockName := fmt.Sprintf("liquibase-%s", lockID)
 
 	query := `

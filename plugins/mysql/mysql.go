@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/zhihuihu/liquibase-go/internal/parser"
-	"github.com/zhihuihu/liquibase-go/pkg/liquibase"
+	"github.com/zhihuihu/liquibase-go/pkg/api"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -23,7 +23,7 @@ func NewMySQLAdapter(dsn string) (*MySQLAdapter, error) {
 }
 
 // NewMySQLAdapterWithConfig creates a new MySQL adapter with custom pool configuration
-func NewMySQLAdapterWithConfig(dsn string, poolConfig *liquibase.PoolConfig) (*MySQLAdapter, error) {
+func NewMySQLAdapterWithConfig(dsn string, poolConfig *api.PoolConfig) (*MySQLAdapter, error) {
 	sqlDB, err := sql.Open("mysql", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
@@ -120,8 +120,8 @@ func (a *MySQLAdapter) InitializeLock() error {
 	return nil
 }
 
-// AcquireLock acquires the migration lock with timeout using SELECT FOR UPDATE
-func (a *MySQLAdapter) AcquireLock(lockID string, timeout time.Duration, logger liquibase.Logger) error {
+// AcquireLock acquires the migration lock with timeout
+func (a *MySQLAdapter) AcquireLock(lockID string, timeout time.Duration, logger api.Logger) error {
 	startTime := time.Now()
 	lockName := fmt.Sprintf("liquibase-%s", lockID)
 
@@ -187,7 +187,7 @@ func (a *MySQLAdapter) AcquireLock(lockID string, timeout time.Duration, logger 
 }
 
 // ReleaseLock releases the migration lock
-func (a *MySQLAdapter) ReleaseLock(lockID string, logger liquibase.Logger) error {
+func (a *MySQLAdapter) ReleaseLock(lockID string, logger api.Logger) error {
 	lockName := fmt.Sprintf("liquibase-%s", lockID)
 
 	query := `

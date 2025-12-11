@@ -7,15 +7,16 @@ import (
 	"time"
 
 	"github.com/zhihuihu/liquibase-go/internal/parser"
+	"github.com/zhihuihu/liquibase-go/pkg/api"
 )
 
 // Executor handles database operations using a database adapter
 type Executor struct {
-	adapter DatabaseAdapter
+	adapter api.DatabaseAdapter
 }
 
 // NewExecutor creates a new database executor with the given adapter
-func NewExecutor(adapter DatabaseAdapter) *Executor {
+func NewExecutor(adapter api.DatabaseAdapter) *Executor {
 	return &Executor{adapter: adapter}
 }
 
@@ -38,7 +39,7 @@ func (e *Executor) InitializeChangeLog() error {
 }
 
 // ExecuteChangeset executes a single changeset
-func (e *Executor) ExecuteChangeset(changeset *parser.Changeset, filename string, logger Logger) error {
+func (e *Executor) ExecuteChangeset(changeset *parser.Changeset, filename string, logger api.Logger) error {
 	// Calculate MD5 checksum of the SQL
 	md5sum := calculateMD5(changeset.SQL)
 
@@ -85,17 +86,17 @@ func (e *Executor) ExecuteChangeset(changeset *parser.Changeset, filename string
 }
 
 // AcquireLock attempts to acquire the migration lock with timeout
-func (e *Executor) AcquireLock(logger Logger, lockID string, timeout time.Duration) error {
+func (e *Executor) AcquireLock(logger api.Logger, lockID string, timeout time.Duration) error {
 	return e.adapter.AcquireLock(lockID, timeout, logger)
 }
 
 // ReleaseLock releases the migration lock
-func (e *Executor) ReleaseLock(logger Logger, lockID string) error {
+func (e *Executor) ReleaseLock(logger api.Logger, lockID string) error {
 	return e.adapter.ReleaseLock(lockID, logger)
 }
 
 // ExecuteChangeLog executes all changesets in a changelog with distributed lock
-func (e *Executor) ExecuteChangeLog(changelog *parser.ChangeLog, filename string, logger Logger) error {
+func (e *Executor) ExecuteChangeLog(changelog *parser.ChangeLog, filename string, logger api.Logger) error {
 	if err := e.InitializeChangeLog(); err != nil {
 		return fmt.Errorf("failed to initialize changelog table: %w", err)
 	}

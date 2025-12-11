@@ -4,17 +4,13 @@ import (
 	"log"
 
 	"github.com/zhihuihu/liquibase-go/pkg/liquibase"
-
-	// Import plugins to register database adapters
-	_ "github.com/zhihuihu/liquibase-go/plugins/postgres"
 )
 
 func main() {
 	// Database configuration
 	config := &liquibase.Config{
-		DSN:          "postgres://postgres:postgres@192.168.8.134:5432/test?sslmode=disable",
-		DatabaseType: "postgres",
-		LogLevel:     liquibase.INFO,
+		DSN:      "postgres://postgres:postgres@192.168.8.134:5432/test?sslmode=disable",
+		LogLevel: liquibase.INFO,
 	}
 
 	// Create manager

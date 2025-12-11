@@ -1,4 +1,4 @@
-package liquibase
+package api
 
 import (
 	"fmt"

@@ -1,15 +1,15 @@
 package postgres
 
 import (
-	"github.com/zhihuihu/liquibase-go/pkg/liquibase"
+	"github.com/zhihuihu/liquibase-go/pkg/api"
 )
 
 func init() {
 	// 注册 PostgreSQL 适配器
-	liquibase.RegisterAdapter("postgres", newAdapter)
-	liquibase.RegisterAdapter("postgresql", newAdapter)
+	api.RegisterAdapter("postgres", newAdapter)
+	api.RegisterAdapter("postgresql", newAdapter)
 }
 
-func newAdapter(dsn string, poolConfig *liquibase.PoolConfig) (liquibase.DatabaseAdapter, error) {
+func newAdapter(dsn string, poolConfig *api.PoolConfig) (api.DatabaseAdapter, error) {
 	return NewPostgresAdapterWithConfig(dsn, poolConfig)
 }

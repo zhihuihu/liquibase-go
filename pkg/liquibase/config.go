@@ -1,6 +1,10 @@
 package liquibase
 
-import "time"
+import (
+	"time"
+
+	"github.com/zhihuihu/liquibase-go/pkg/api"
+)
 
 // LogLevel represents the logging level
 type LogLevel int
@@ -22,7 +26,7 @@ type Config struct {
 	DatabaseType string
 
 	// Logger interface for custom logging
-	Logger Logger
+	Logger api.Logger
 
 	// LogLevel sets the minimum log level to output
 	LogLevel LogLevel
@@ -39,13 +43,4 @@ type Config struct {
 	// ConnMaxLifetime sets the maximum amount of time a connection may be reused
 	// Default: 5 minutes
 	ConnMaxLifetime time.Duration
-}
-
-// Logger interface for custom logging implementations
-type Logger interface {
-	Debug(msg string, args ...interface{})
-	Info(msg string, args ...interface{})
-	Warning(msg string, args ...interface{})
-	Error(msg string, args ...interface{})
-	Fatalf(format string, v ...interface{})
 }

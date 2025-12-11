@@ -4,16 +4,22 @@ import (
 	"fmt"
 	"log"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/zhihuihu/liquibase-go/internal/parser"
+	"github.com/zhihuihu/liquibase-go/pkg/api"
+
+	// Auto-register standard plugins
+	_ "github.com/zhihuihu/liquibase-go/plugins/mysql"
+	_ "github.com/zhihuihu/liquibase-go/plugins/postgres"
 )
 
 // Manager is the main interface for Liquibase operations
 type Manager struct {
 	config   *Config
 	executor *Executor
-	logger   Logger
+	logger   api.Logger
 }
 
 // NewManager creates a new Liquibase manager instance
@@ -29,13 +35,35 @@ func NewManager(config *Config) (*Manager, error) {
 	// Determine database type
 	dbType := config.DatabaseType
 	if dbType == "" {
-		dbType = "postgres" // default to postgres
+		// Infer from DSN
+		// e.g., "postgres://..." -> "postgres"
+		//       "mysql://..." -> "mysql"
+		dsn := config.DSN
+		if strings.HasPrefix(dsn, "postgres") {
+			dbType = "postgres"
+		} else if strings.HasPrefix(dsn, "mysql") || strings.Contains(dsn, "@tcp(") {
+			dbType = "mysql"
+		} else {
+			// Try to find a registered adapter that matches the scheme
+			for _, name := range api.ListAdapters() {
+				if strings.HasPrefix(dsn, name) {
+					dbType = name
+					break
+				}
+			}
+		}
+
+		// If still unknown, default to postgres for backward compatibility or error out?
+		// Let's default to postgres as per original logic if inference fails
+		if dbType == "" {
+			dbType = "postgres"
+		}
 	}
 
 	// Prepare pool configuration
-	var poolConfig *PoolConfig
+	var poolConfig *api.PoolConfig
 	if config.MaxOpenConns > 0 || config.MaxIdleConns > 0 || config.ConnMaxLifetime > 0 {
-		poolConfig = &PoolConfig{
+		poolConfig = &api.PoolConfig{
 			MaxOpenConns:    config.MaxOpenConns,
 			MaxIdleConns:    config.MaxIdleConns,
 			ConnMaxLifetime: config.ConnMaxLifetime,
@@ -43,7 +71,7 @@ func NewManager(config *Config) (*Manager, error) {
 	}
 
 	// Get database adapter from plugin registry
-	adapter, err := GetAdapter(dbType, config.DSN, poolConfig)
+	adapter, err := api.GetAdapter(dbType, config.DSN, poolConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create database adapter: %w", err)
 	}
